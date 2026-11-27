@@ -21,7 +21,7 @@
 # docker run -i --rm -p 8080:8080 -p 5005:5005 -e JAVA_DEBUG="true" quay.io/cryostat/jfr-datasource
 #
 ###
-FROM registry.access.redhat.com/ubi9/openjdk-25-runtime:1.24-6@sha256:b753ec2199c2871282009c1c48dfe11f750c2ac1cfe6acb7c98cd7c75d8c5de7
+FROM registry.access.redhat.com/ubi10/openjdk-25-runtime:1.24
 
 ENV LANG='en_US.UTF-8' LANGUAGE='en_US:en'
 
