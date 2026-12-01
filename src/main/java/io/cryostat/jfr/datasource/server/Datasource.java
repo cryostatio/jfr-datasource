@@ -20,6 +20,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
@@ -158,7 +159,7 @@ public class Datasource {
     @Produces(MediaType.TEXT_PLAIN)
     @Blocking
     public String set(String file) {
-        String filePath = jfrDir + File.separator + file;
+        String filePath = resolveInJfrDir(file).toString();
 
         return setFile(filePath, file, new StringBuilder());
     }
@@ -392,6 +393,26 @@ public class Datasource {
         logger.infov("Uploaded: {0}", file);
     }
 
+    /**
+     * Resolves a client-supplied file name against the upload directory, rejecting any name that
+     * would resolve to something other than a direct child of that directory.
+     */
+    private java.nio.file.Path resolveInJfrDir(String name) {
+        if (name == null || name.isEmpty()) {
+            throw new BadRequestException("Invalid file name");
+        }
+        try {
+            java.nio.file.Path dir = fsService.pathOf(jfrDir).toAbsolutePath().normalize();
+            java.nio.file.Path resolved = dir.resolve(name).normalize();
+            if (!dir.equals(resolved.getParent())) {
+                throw new BadRequestException("Invalid file name");
+            }
+            return resolved;
+        } catch (InvalidPathException e) {
+            throw new BadRequestException("Invalid file name", e);
+        }
+    }
+
     private void setLoadedFile(String filename) {
         fileLock.lock();
         try {
@@ -423,7 +444,7 @@ public class Datasource {
                 if (fsService.isRegularFile(f)) {
                     fsService.delete(f);
                     deleteFiles.add(f.getFileName().toString());
-                    logger.infov("Deleted: {0}", f.getFileSystem().toString());
+                    logger.infov("Deleted: {0}", f.getFileName().toString());
                 }
             }
             setLoadedFile(UNSET_FILE);
@@ -437,8 +458,7 @@ public class Datasource {
             java.nio.file.Path dir = fsService.pathOf(jfrDir);
 
             if (fsService.exists(dir) && fsService.isDirectory(dir)) {
-                if (fsService.deleteIfExists(
-                        fsService.pathOf(dir.toAbsolutePath().toString(), filename))) {
+                if (fsService.deleteIfExists(resolveInJfrDir(filename))) {
                     logger.infov("Deleted: {0}", filename);
                     if (filename.equals(loadedFile)) {
                         setLoadedFile(UNSET_FILE);
