@@ -652,6 +652,51 @@ public class DatasourceTest {
     }
 
     @Test
+    public void testPostSetRejectsTraversal() throws Exception {
+        given().body("../recording.jfr").when().post("/set").then().statusCode(400);
+        given().body("../../../etc/passwd").when().post("/set").then().statusCode(400);
+        given().body("/etc/passwd").when().post("/set").then().statusCode(400);
+        given().body("sub/../../recording.jfr").when().post("/set").then().statusCode(400);
+    }
+
+    @Test
+    public void testDeleteRejectsTraversal() throws Exception {
+        File jfrFile = new File("src/test/resources/recording.jfr");
+        assertTrue(jfrFile.exists());
+        given().multiPart(jfrFile).when().post("/upload").then().statusCode(200);
+
+        Path outside = Files.createTempFile(Path.of(jfrDir).getParent(), "outside", ".jfr");
+        try {
+            given().body("../" + outside.getFileName())
+                    .when()
+                    .delete("/delete")
+                    .then()
+                    .statusCode(400);
+            given().body(outside.toString()).when().delete("/delete").then().statusCode(400);
+            assertTrue(Files.exists(outside));
+        } finally {
+            Files.deleteIfExists(outside);
+        }
+    }
+
+    @Test
+    public void testUploadTraversalFileNameStaysInUploadDir() throws Exception {
+        byte[] content = Files.readAllBytes(Path.of("src/test/resources/recording.jfr"));
+        Path outside = Path.of(jfrDir).getParent().resolve("traversal-upload.jfr");
+        try {
+            given().multiPart("file", "../traversal-upload.jfr", content)
+                    .when()
+                    .post("/upload")
+                    .then()
+                    .statusCode(200);
+            assertTrue(Files.notExists(outside));
+            assertTrue(Files.exists(Path.of(jfrDir).resolve("traversal-upload.jfr")));
+        } finally {
+            Files.deleteIfExists(outside);
+        }
+    }
+
+    @Test
     public void testNotAllowedMethods() {
         given().when().post("/").then().statusCode(405);
         given().when().get("/search").then().statusCode(405);
