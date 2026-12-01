@@ -423,7 +423,7 @@ public class Datasource {
                 if (fsService.isRegularFile(f)) {
                     fsService.delete(f);
                     deleteFiles.add(f.getFileName().toString());
-                    logger.infov("Deleted: {0}", f.getFileSystem().toString());
+                    logger.infov("Deleted: {0}", f.getFileName().toString());
                 }
             }
             setLoadedFile(UNSET_FILE);
