@@ -54,7 +54,6 @@ import io.vertx.core.json.JsonObject;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import org.jboss.logging.Logger;
-import tools.jackson.databind.DatabindException;
 
 @ApplicationScoped
 public class RecordingService {
@@ -67,7 +66,7 @@ public class RecordingService {
         return events != null;
     }
 
-    public String search(Search search) throws DatabindException {
+    public String search(Search search) {
         if (!eventsLoaded()) {
             return JsonUtils.EMPTY_ARRAY;
         }
@@ -75,11 +74,11 @@ public class RecordingService {
             String target = search.getTarget().get();
             return target.equals("*") ? getEventTypes() : getTargetValues(target);
         } else {
-            throw new DatabindException(null, "missing target field in json body");
+            throw new IllegalArgumentException("missing target field in json body");
         }
     }
 
-    public String getEventTypes() throws DatabindException {
+    public String getEventTypes() {
         JsonArray json = new JsonArray();
         Iterator<IItemIterable> i = events.iterator();
         while (i.hasNext()) {
