@@ -345,7 +345,7 @@ public class DatasourceTest {
                 .then()
                 .statusCode(200)
                 .body(is(expected.trim()))
-                .header("content-type", is("application/json;charset=UTF-8"));
+                .header("content-type", is("application/json"));
     }
 
     @Test
@@ -380,7 +380,7 @@ public class DatasourceTest {
                 .then()
                 .statusCode(200)
                 .body(is(expected))
-                .header("content-type", is("application/json;charset=UTF-8"));
+                .header("content-type", is("application/json"));
     }
 
     @Test
@@ -415,7 +415,7 @@ public class DatasourceTest {
                 .then()
                 .statusCode(200)
                 .body(is(expected))
-                .header("content-type", is("application/json;charset=UTF-8"));
+                .header("content-type", is("application/json"));
     }
 
     @Test
@@ -450,7 +450,7 @@ public class DatasourceTest {
                 .then()
                 .statusCode(200)
                 .body(is(expected))
-                .header("content-type", is("application/json;charset=UTF-8"));
+                .header("content-type", is("application/json"));
     }
 
     @Test
@@ -485,7 +485,7 @@ public class DatasourceTest {
                 .then()
                 .statusCode(200)
                 .body(is(expected))
-                .header("content-type", is("application/json;charset=UTF-8"));
+                .header("content-type", is("application/json"));
     }
 
     @Test
@@ -521,7 +521,7 @@ public class DatasourceTest {
                 .then()
                 .statusCode(200)
                 .body(is(output))
-                .header("content-type", is("application/json;charset=UTF-8"));
+                .header("content-type", is("application/json"));
     }
 
     @Test
@@ -558,7 +558,7 @@ public class DatasourceTest {
                 .then()
                 .statusCode(200)
                 .body(is(output))
-                .header("content-type", is("application/json;charset=UTF-8"));
+                .header("content-type", is("application/json"));
     }
 
     @Test
@@ -701,7 +701,7 @@ public class DatasourceTest {
         given().when().post("/").then().statusCode(405);
         given().when().get("/search").then().statusCode(405);
         given().body("{targets: [], range: { from: '', to: ''}}")
-                .header("content-type", "application/json;charset=UTF-8")
+                .header("content-type", "application/json")
                 .when()
                 .get("/query")
                 .then()
