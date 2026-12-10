@@ -49,7 +49,6 @@ import io.cryostat.jfr.datasource.server.Query;
 import io.cryostat.jfr.datasource.server.Search;
 import io.cryostat.jfr.datasource.server.Target;
 
-import com.fasterxml.jackson.databind.JsonMappingException;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -67,7 +66,7 @@ public class RecordingService {
         return events != null;
     }
 
-    public String search(Search search) throws JsonMappingException {
+    public String search(Search search) {
         if (!eventsLoaded()) {
             return JsonUtils.EMPTY_ARRAY;
         }
@@ -75,11 +74,11 @@ public class RecordingService {
             String target = search.getTarget().get();
             return target.equals("*") ? getEventTypes() : getTargetValues(target);
         } else {
-            throw new JsonMappingException(null, "missing target field in json body");
+            throw new IllegalArgumentException("missing target field in json body");
         }
     }
 
-    public String getEventTypes() throws JsonMappingException {
+    public String getEventTypes() {
         JsonArray json = new JsonArray();
         Iterator<IItemIterable> i = events.iterator();
         while (i.hasNext()) {
