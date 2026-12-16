@@ -26,7 +26,7 @@
     <quarkus.platform.group-id>io.quarkus</quarkus.platform.group-id>
     <quarkus.platform.version>3.40.2</quarkus.platform.version>
 
-    <org.owasp.dependency.check.version>13.0.0</org.owasp.dependency.check.version>
+    <org.owasp.dependency.check.version>13.1.0</org.owasp.dependency.check.version>
 
     <com.diffplug.spotless.maven.plugin.version>3.12.0</com.diffplug.spotless.maven.plugin.version>
     <com.mycila.license.maven.plugin.version>5.1.2</com.mycila.license.maven.plugin.version>
